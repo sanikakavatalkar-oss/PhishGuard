@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | Security Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="shield-check"></i>
+            </div>
+            <div>
+                <h2>PhishGuard</h2>
+                <span>SECURITY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+
+            <a href="#scanner" class="nav-link">
+                <i data-lucide="scan-search"></i>
+                URL Scanner
+            </a>
+
+            <a href="#history" class="nav-link">
+                <i data-lucide="history"></i>
+                Scan History
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>Threat engine active</small>
+                </div>
+            </div>
+
+            <div class="version">PHISHGUARD v1.0.0</div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Security /</span>
+                <strong>Overview</strong>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-status">
+                    <span class="status-dot"></span>
+                    LIVE MONITORING
+                </span>
+
+                <div class="user-avatar">PG</div>
+            </div>
+        </header>
+
+
+        <section id="dashboard" class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <div class="eyebrow">CYBER THREAT INTELLIGENCE PLATFORM</div>
+                    <h1>Security Dashboard</h1>
+                    <p>Monitor, analyze and detect suspicious URLs in real time.</p>
+                </div>
+
+                <div class="date-display" id="currentDate"></div>
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Scans</span>
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <h2 id="totalScans">0</h2>
+                    <small>URLs analyzed</small>
+                </div>
+
+                <div class="stat-card high-card">
+                    <div class="stat-top">
+                        <span>High Risk</span>
+                        <i data-lucide="shield-alert"></i>
+                    </div>
+                    <h2 id="highRisk">0</h2>
+                    <small>Potential threats detected</small>
+                </div>
+
+                <div class="stat-card medium-card">
+                    <div class="stat-top">
+                        <span>Medium Risk</span>
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <h2 id="mediumRisk">0</h2>
+                    <small>Requires further review</small>
+                </div>
+
+                <div class="stat-card low-card">
+                    <div class="stat-top">
+                        <span>Low Risk</span>
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <h2 id="lowRisk">0</h2>
+                    <small>Fewer warning indicators</small>
+                </div>
+
+            </div>
+
+
+            <!-- URL SCANNER -->
+            <section class="panel scanner-panel" id="scanner">
+
+                <div class="panel-heading">
+                    <div>
+                        <div class="section-tag">THREAT ANALYSIS ENGINE</div>
+                        <h2>URL Security Scanner</h2>
+                        <p>Enter a URL to analyze its suspicious characteristics.</p>
+                    </div>
+
+                    <div class="scanner-icon">
+                        <i data-lucide="scan-search"></i>
+                    </div>
+                </div>
+
+                <form id="scanForm">
+
+                    <label for="urlInput">TARGET URL</label>
+
+                    <div class="input-container">
+                        <i data-lucide="globe"></i>
+
+                        <input
+                            type="text"
+                            id="urlInput"
+                            placeholder="https://example.com"
+                            autocomplete="url"
+                            required
+                        >
+
+                        <button type="submit" id="scanButton">
+                            <i data-lucide="search"></i>
+                            Analyze URL
+                        </button>
+                    </div>
+
+                    <div class="input-hint">
+                        <i data-lucide="info"></i>
+                        Analysis is performed on URL characteristics.
+                        No website is opened.
+                    </div>
+
+                </form>
+
+                <div id="loadingState" class="loading-state hidden">
+                    <div class="loader"></div>
+                    <span>Analyzing URL security indicators...</span>
+                </div>
+
+                <div id="errorMessage" class="error-message hidden"></div>
+
+            </section>
+
+
+            <!-- RESULT SECTION -->
+            <section id="resultSection" class="panel result-panel hidden">
+
+                <div class="panel-heading">
+                    <div>
+                        <div class="section-tag">SCAN REPORT</div>
+                        <h2>Threat Analysis Result</h2>
+                    </div>
+                   <div class="result-actions">
+    <span id="riskBadge" class="risk-badge"></span>
+
+    <button id="exportButton" class="export-button">
+        <i data-lucide="download"></i>
+        Export Report
+    </button>
+</div>
+                </div>
+
+                <div class="result-overview">
+
+                    <div class="score-container">
+                        <div class="score-circle" id="scoreCircle">
+                            <div>
+                                <h2 id="riskScore">0</h2>
+                                <span>RISK SCORE</span>
+                            </div>
+                        </div>
+                        <p>Heuristic risk score</p>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <span>Analyzed URL</span>
+                            <strong id="resultUrl"></strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Hostname</span>
+                            <strong id="resultHostname"></strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Risk Classification</span>
+                            <strong id="resultRisk"></strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Indicators Identified</span>
+                            <strong id="indicatorCount">0</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="findings-heading">
+                    <h3>Security Indicators</h3>
+                    <span id="findingsCount"></span>
+                </div>
+
+                <div id="findingsList" class="findings-list"></div>
+
+                <div class="disclaimer">
+                    <i data-lucide="info"></i>
+                    This is a heuristic assessment, not a guarantee of website safety.
+                </div>
+
+            </section>
+
+
+<!-- SECURITY ANALYTICS -->
+<section class="panel analytics-panel">
+
+    <div class="panel-heading">
+        <div>
+            <div class="section-tag">SECURITY INSIGHTS</div>
+            <h2>Threat Distribution</h2>
+            <p>Breakdown of analyzed URLs by risk classification.</p>
+        </div>
+
+        <div class="analytics-icon">
+            <i data-lucide="chart-no-axes-column-increasing"></i>
+        </div>
+    </div>
+
+    <div class="analytics-content">
+
+        <div class="distribution-chart">
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>High Risk</span>
+                    <strong id="highPercent">0%</strong>
+                </div>
+                <div class="chart-track">
+                    <div id="highBar" class="chart-fill high-fill"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Medium Risk</span>
+                    <strong id="mediumPercent">0%</strong>
+                </div>
+                <div class="chart-track">
+                    <div id="mediumBar" class="chart-fill medium-fill"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Low Risk</span>
+                    <strong id="lowPercent">0%</strong>
+                </div>
+                <div class="chart-track">
+                    <div id="lowBar" class="chart-fill low-fill"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="analytics-summary">
+            <div class="summary-icon">
+                <i data-lucide="shield-check"></i>
+            </div>
+
+            <h3 id="threatSummary">No scans available</h3>
+
+            <p id="threatDescription">
+                Analyze URLs to generate security insights.
+            </p>
+
+            <div class="summary-total">
+                <span>Total analyzed</span>
+                <strong id="analyticsTotal">0</strong>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+            <!-- HISTORY -->
+            <section class="panel history-panel" id="history">
+
+                <div class="panel-heading">
+                    <div>
+                        <div class="section-tag">ACTIVITY LOG</div>
+                        <h2>Recent Scan History</h2>
+                        <p>Previously analyzed URLs and their risk classifications.</p>
+                    </div>
+
+                    <button class="refresh-button" id="refreshButton">
+                        <i data-lucide="refresh-cw"></i>
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>URL / HOSTNAME</th>
+                                <th>RISK SCORE</th>
+                                <th>CLASSIFICATION</th>
+                                <th>SCAN DATE</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyBody">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    Loading scan history...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                <span>PhishGuard © 2026</span>
+                <span>Built for proactive URL threat analysis</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
