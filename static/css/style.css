@@ -750,10 +750,9 @@ footer {
     }
 
     .brand > div:last-child,
-    .nav-label,
-    .nav-link:not(.active) {
-        display: none;
-    }
+.nav-label {
+    display: none;
+}
 
     .nav-link {
         justify-content: center;

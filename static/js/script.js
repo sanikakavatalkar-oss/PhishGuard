@@ -370,7 +370,12 @@ function updateAnalytics(stats) {
 
         const url = urlInput.value.trim();
 
-        if (!url) return;
+        if (!url) {
+    errorMessage.textContent = "Please enter a URL.";
+    errorMessage.classList.remove("hidden");
+    urlInput.focus();
+    return;
+}
 
         errorMessage.classList.add("hidden");
         resultSection.classList.add("hidden");
@@ -471,7 +476,7 @@ document.getElementById("exportButton")
 
         link.href = downloadUrl;
 
-        link.download = "PhishGuard_Scan_Report.json";
+        link.download = `PhishGuard_Report_${new Date().toISOString().slice(0,10)}.json`;
 
         document.body.appendChild(link);
 
@@ -479,25 +484,29 @@ document.getElementById("exportButton")
 
         link.remove();
 
-        URL.revokeObjectURL(downloadUrl);
+        setTimeout(() => {
+    URL.revokeObjectURL(downloadUrl);
+}, 1000);
 
     });
 
     // REFRESH HISTORY
-    document.getElementById("refreshButton")
-        .addEventListener("click", async () => {
+document.getElementById("refreshButton")
+    .addEventListener("click", async () => {
 
-            const button = document.getElementById("refreshButton");
+        const button = document.getElementById("refreshButton");
 
-            button.disabled = true;
+        button.disabled = true;
 
+        try {
             await Promise.all([
                 loadStatistics(),
                 loadHistory()
             ]);
-
+        } finally {
             button.disabled = false;
-        });
+        }
+    });
 
 
     // INITIAL DASHBOARD LOAD

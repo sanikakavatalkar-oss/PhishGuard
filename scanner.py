@@ -15,6 +15,7 @@ SHORTENERS = [
 ]
 
 
+
 def analyze_url(url):
     """
     Analyze a URL using heuristic-based phishing indicators.
@@ -33,12 +34,19 @@ def analyze_url(url):
     if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
         url = "http://" + url
 
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        raise ValueError("Invalid URL format.")
 
     if parsed.scheme.lower() not in ["http", "https"]:
         raise ValueError("Only HTTP and HTTPS URLs are supported.")
 
-    hostname = parsed.hostname
+    # Extract and validate hostname
+    try:
+        hostname = parsed.hostname
+    except ValueError:
+        raise ValueError("Invalid hostname format.")
 
     if not hostname:
         raise ValueError("Invalid URL: hostname not found.")
@@ -48,12 +56,40 @@ def analyze_url(url):
     if not hostname:
         raise ValueError("Invalid hostname.")
 
+    # Validate IP addresses and domain names
+    try:
+        ipaddress.ip_address(hostname)
+        is_ip = True
+    except ValueError:
+        is_ip = False
+
+    if not is_ip:
+        try:
+            hostname = hostname.encode("idna").decode("ascii").lower()
+        except UnicodeError:
+            raise ValueError("Invalid international domain name.")
+
+        labels = hostname.split(".")
+
+        if len(hostname) > 253 or any(
+            not label or
+            len(label) > 63 or
+            not re.fullmatch(
+                r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                label
+            )
+            for label in labels
+        ):
+            raise ValueError("Invalid hostname structure.")
+
     score = 0
     findings = []
 
+    # Helper function to record security indicators
     def add_finding(name, description, points, severity):
         nonlocal score
         score += points
+
         findings.append({
             "indicator": name,
             "description": description,
@@ -70,15 +106,12 @@ def analyze_url(url):
         )
 
     # 2. IP address instead of domain
-    try:
-        ipaddress.ip_address(hostname)
+    if is_ip:
         add_finding(
             "IP-based hostname",
             "The URL uses an IP address instead of a domain name.",
             25, "High"
         )
-    except ValueError:
-        pass
 
     # 3. HTTPS check
     if parsed.scheme.lower() != "https":
@@ -93,8 +126,11 @@ def analyze_url(url):
 
     found_keywords = [
         word for word in SUSPICIOUS_KEYWORDS
-        if re.search(r"(?<![a-z0-9])" + re.escape(word) +
-                     r"(?![a-z0-9])", decoded_url)
+        if re.search(
+            r"(?<![a-z0-9])" + re.escape(word) +
+            r"(?![a-z0-9])",
+            decoded_url
+        )
     ]
 
     if found_keywords:
@@ -108,7 +144,7 @@ def analyze_url(url):
     # 5. Excessive subdomains
     domain_parts = hostname.split(".")
 
-    if len(domain_parts) >= 5:
+    if not is_ip and len(domain_parts) >= 5:
         add_finding(
             "Excessive subdomains",
             "The hostname contains multiple subdomain levels.",
@@ -116,7 +152,11 @@ def analyze_url(url):
         )
 
     # 6. URL shortening service
-    if hostname in SHORTENERS:
+    if any(
+        hostname == shortener or
+        hostname.endswith("." + shortener)
+        for shortener in SHORTENERS
+    ):
         add_finding(
             "URL shortener detected",
             "Shortened URLs can conceal the final destination.",
@@ -158,16 +198,18 @@ def analyze_url(url):
     # 11. Unusual port
     try:
         port = parsed.port
+
         if port is not None and port not in [80, 443]:
             add_finding(
                 "Unusual port number",
                 f"The URL uses port {port}.",
                 10, "Medium"
             )
+
     except ValueError:
         raise ValueError("Invalid port number in URL.")
 
-    # Calculate final score
+    # Calculate final risk score
     score = min(score, 100)
 
     if score >= 50:
@@ -177,6 +219,7 @@ def analyze_url(url):
     else:
         risk = "Low"
 
+    # Default finding if no suspicious indicators are found
     if not findings:
         findings.append({
             "indicator": "No obvious suspicious indicators",
@@ -192,8 +235,8 @@ def analyze_url(url):
         "risk_level": risk,
         "findings": findings,
         "total_indicators": sum(
-    1 for finding in findings
-    if finding["points"] > 0
-)
-        
+            1 for finding in findings
+            if finding["points"] > 0
+        )
     }
+
