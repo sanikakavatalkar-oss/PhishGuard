@@ -153,3 +153,67 @@ http://127.0.0.1:5000
 ## 👩‍💻 Author
 
 Developed as a practical cybersecurity project to explore URL analysis, heuristic threat detection, risk scoring, and security dashboard development.
+
+## 📸 Application Screenshots
+
+### 1. Security Dashboard
+The main dashboard provides an overview of URL scans, risk classifications and security statistics.
+
+![PhishGuard Dashboard](screenshots/dashboard.png)
+
+### 2. Medium Risk URL Analysis
+Displays suspicious URL characteristics, identified security indicators and the calculated risk score.
+
+![Medium Risk Analysis](screenshots/medium-risk.png)
+
+### 3. Low Risk URL Analysis
+Shows the analysis of URLs with fewer suspicious characteristics.
+
+![Low Risk Analysis](screenshots/low-risk.png)
+
+### 4. Threat Distribution Analytics
+Visualizes the distribution of analyzed URLs across different risk categories.
+
+![Threat Analytics](screenshots/threat-analytics.png)
+
+
+## 🏗️ System Architecture
+
+```text
+                  USER
+                    |
+                    v
+           PHISHGUARD DASHBOARD
+             HTML / CSS / JS
+                    |
+                    v
+              FLASK BACKEND
+                  app.py
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+      URL SCANNER         DATABASE
+      scanner.py         database.py
+          |                   |
+          v                   v
+    FEATURE EXTRACTION      SQLITE
+          |
+          v
+    HEURISTIC ANALYSIS
+          |
+          v
+     RISK SCORING
+          |
+          v
+   THREAT CLASSIFICATION
+          |
+          v
+    SECURITY RESULTS
+          |
+          v
+    DASHBOARD DISPLAY
+          |
+          v
+      JSON REPORT
+```
